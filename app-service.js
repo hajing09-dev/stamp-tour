@@ -34,6 +34,8 @@
     mic: "마이크",
     trophy: "트로피",
   });
+  const locationDefault = () => window.StampTourText?.get("student.locationDefault")
+    || window.APP_CONFIG?.student?.locationDefault || "위치 안내 준비 중";
   const authDomain = () => window.APP_CONFIG?.auth?.domain || "@festival.com";
   const isValidStudentId = (id) => {
     const pattern = window.APP_CONFIG?.auth?.studentIdPattern || "^\\d{4,8}$";
@@ -67,7 +69,7 @@
   }
   function formatBooth(booth) {
     const icon = Object.hasOwn(boothIcons, booth.icon) ? booth.icon : defaultBoothIcon;
-    return { id: booth.club_id, name: booth.name, location: booth.location || (window.APP_CONFIG?.student?.locationDefault || "위치 안내 준비 중"), locationValue: booth.location, icon, createdAt: booth.created_at, pausedAlertId: booth.stamp_grants_paused_by_alert };
+    return { id: booth.club_id, name: booth.name, location: booth.location || locationDefault(), locationValue: booth.location, icon, createdAt: booth.created_at, pausedAlertId: booth.stamp_grants_paused_by_alert };
   }
   async function saveBooth({ id, name, location, icon }, editing) {
     if (!Object.hasOwn(boothIcons, icon)) throw new Error("목록에 있는 부스 아이콘을 선택해 주십시오.");
@@ -114,7 +116,7 @@
     }
   }
   async function studentStamps(id) {
-    return result(await client().rpc("get_student_stamps", { p_student_id: id }), "도장판을 불러오지 못했어요.").data || [];
+    return result(await client().rpc("get_student_stamps", { p_student_id: id }), "스탬프판을 불러오지 못했어요.").data || [];
   }
   async function grantStamp(studentId) {
     // 부스 운영진이 학생 QR(학번)을 스캔/입력하여 스탬프를 즉시 지급하는 핵심 RPC
@@ -163,7 +165,7 @@
   async function clubRanking() {
     const response = result(await client().rpc("get_club_leaderboard"), "동아리 랭킹을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
     return (response.data || []).map(row => ({
-      id: row.club_id, name: row.name, location: row.location || (window.APP_CONFIG?.student?.locationDefault || "위치 안내 준비 중"),
+      id: row.club_id, name: row.name, location: row.location || locationDefault(),
       count: Number(row.visitor_count), rank: row.rank == null ? null : Number(row.rank),
     }));
   }
@@ -258,7 +260,7 @@
     return rows.map((row, index) => {
       const previous = rows[index - 1];
       if (!previous || previous.count !== row.count || Date.parse(previous.lastTime) !== Date.parse(row.lastTime)) rank++;
-      return { ...row, id: row.email.split("@")[0], rank, time: new Date(row.lastTime).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" }) };
+      return { ...row, id: row.email.split("@")[0], rank, time: new Date(row.lastTime).toLocaleString(window.StampTourText?.locale || "ko", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" }) };
     });
   }
   async function initialLogs() {

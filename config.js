@@ -8,6 +8,8 @@
  */
 
 window.APP_CONFIG = {
+  locale: "ko",
+
   // 1. Supabase 클라우드 데이터베이스 연결 설정
   // 💡 포크 후 본인의 Supabase 프로젝트 URL과 Publishable Anon Key로 교체해 주세요.
   supabase: {
@@ -36,102 +38,10 @@ window.APP_CONFIG = {
     copyright: "© 2026 Festival Stamp Tour System. All Rights Reserved."
   },
 
-  // 4. 학생 화면 3단 탭 메뉴 라벨
-  menu: {
-    main: "도장판",
-    ranking: "학생 랭킹",
-    clubs: "동아리 랭킹",
-    credits: "크레딧"
-  },
+  // 공통 화면 문구는 locales/ko.js에 있습니다. 필요한 항목만 여기서 덮어쓰세요.
+  // 예: student: { gridHeading: "어느 부스부터 둘러볼까요?" },
 
-  // 5. 명예의 전당 / 시상대(Podium) 헤더 문구
-  podium: {
-    student: {
-      badge: "HALL OF FAME",
-      title: "오늘의 반짝이는 주인공",
-      desc: "부스를 누비며 모은 소중한 도장들"
-    },
-    club: {
-      badge: "CLUB RANKING",
-      title: "오늘의 인기 동아리",
-      desc: "학생들이 가장 많이 만난 동아리 부스"
-    }
-  },
-
-  // 6. 학생 화면(L1) 세부 텍스트
-  student: {
-    loginTitle: "나만의 <span class=\"ft-highlight\">도장판</span>을<br>채워볼까요?",
-    loginDesc: "동아리를 만나고, 오늘의 순간을 모아요.",
-    loginButton: "동아리 투어 시작",
-    progressLabel: "나의 도장 컬렉션",
-    scanButton: "내 스탬프 QR 코드 제시하기",
-    qrModalTitle: "내 스탬프 적립 QR",
-    qrModalDesc: "부스 운영진에게 이 화면의 QR 코드를 보여주세요.",
-    qrModalHint: "스캔 즉시 자동으로 도장이 적립돼요.",
-    gridHeading: "어떤 도장을 모아볼까?",
-    emptyBooths: "아직 등록된 부스가 없어요.",
-    locationDefault: "위치 안내 준비 중"
-  },
-
-  // 7. 완주 축하 연출 텍스트
-  completion: {
-    bannerTitle: "도장판을 모두 채웠어요!",
-    bannerButton: "축하 보기",
-    modalTitle: "도장판이<br><span class=\"ft-highlight\">반짝반짝 완성!</span>",
-    modalDesc: "모든 부스를 만났어요.<br>오늘의 발견을 오래 기억해 주세요.",
-    prizeNote: "경품 조건과 수령 방법은<br>행사 안내 확정 후 표시됩니다."
-  },
-
-  // 8. 부스 운영진 화면(L2) 세부 텍스트
-  booth: {
-    title: "방문 학생에게<br><span class=\"ft-highlight\">스탬프를 지급해 주세요.</span>",
-    desc: "학생이 제시한 QR을 스캔하거나, 학번을 직접 입력할 수 있어요.",
-    tabScan: "카메라 스캔 모드",
-    tabManual: "학번 직접 입력",
-    scanStatusWaiting: "학생의 스탬프 QR 코드를 프레임에 맞춰주세요",
-    btnRestartCamera: "카메라 다시 시작",
-    manualLabel: "학생 학번",
-    manualHelp: "카메라 인식이 어려울 때 학번을 직접 입력해 주세요.",
-    btnGrantStamp: "스탬프 즉시 지급",
-    statVisitorCount: "누적 적립 학생",
-    statRankLabel: "우리 부스 순위",
-    recentFeedTitle: "방금 적립된 학생",
-    recentFeedEmpty: "아직 적립된 학생이 없어요."
-  },
-
-  // 9. 관리자 화면(L3) 텍스트
-  admin: {
-    title: "운영 현황",
-    desc: "부스별 도장 지급과 학생 참여를 확인해요.",
-    tabDashboard: "운영 현황",
-    tabRanking: "학생 랭킹",
-    metricTotalStamps: "전체 도장 지급",
-    metricParticipants: "참여 학생",
-    metricFailed: "지급 실패",
-    boothStatusTitle: "부스별 지급 현황",
-    auditLogTitle: "최근 지급 기록",
-    searchPlaceholder: "학번 또는 이름으로 검색",
-    btnLogout: "로그아웃"
-  },
-
-  // 10. 포털 로그인 화면 텍스트
-  portal: {
-    mobileTitle: "설렘을 더하는<br><span class=\"ft-highlight\">운영진 로그인</span>",
-    mobileDesc: "담당하는 역할을 선택해 주세요.",
-    desktopTitle: "학생들의 하루에<br><span class=\"ft-highlight\">설렘을 더하는 일.</span>",
-    desktopDesc: "참여 현황부터 도장 랭킹까지 한곳에서 운영해요.",
-    roleBooth: "부스 담당자",
-    roleAdmin: "총괄 관리자",
-    boothSelectLabel: "담당 부스",
-    adminIdLabel: "관리자 ID",
-    adminIdPlaceholder: "예: admin 또는 teacher1",
-    passwordLabel: "비밀번호",
-    passwordPlaceholder: "운영진 비밀번호",
-    btnLogin: "관리 화면 들어가기",
-    btnBackToStudent: "학생 화면으로 돌아가기"
-  },
-
-  // 11. 제작 크레딧(Credits) 정보
+  // 제작 크레딧
   credits: {
     title: "제작 크레딧",
     subtitle: "Festival Stamp Tour System",

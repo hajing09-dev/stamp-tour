@@ -1,10 +1,11 @@
 /* C sticker-book presentation. Display state comes from the existing Supabase service. */
 (() => {
   "use strict";
+  const text = window.StampTourText;
   const config = { eventName: window.APP_CONFIG?.festival?.subTitle || window.APP_CONFIG?.festival?.title || "동아리 발표회" };
   const colors = ["#dcc9f3", "#ffe18c", "#c5e5d4", "#ffd4be"];
-  const boothOrderLabels = { registered: "등록순", name: "이름순", location: "위치순" };
-  const boothCollator = new Intl.Collator("ko-KR", { numeric: true });
+  const boothOrderLabels = { registered: text.get("common.sortRegistered"), name: text.get("common.sortName"), location: text.get("common.sortLocation") };
+  const boothCollator = new Intl.Collator(text.locale, { numeric: true });
   const compareBoothIds = (a, b) => a.id < b.id ? -1 : Number(a.id > b.id);
   const compareBoothNames = (a, b) => boothCollator.compare(a.name, b.name) || compareBoothIds(a, b);
   const I = (name) => `<i data-lucide="${name}" aria-hidden="true"></i>`;
@@ -32,10 +33,10 @@
     const mainTitle = window.APP_CONFIG?.festival?.title || "동아리 발표회";
     const subTitle = window.APP_CONFIG?.festival?.subTitle || "스탬프 투어";
     const pageLabels = {
-      student: "학생 도장판",
-      booth: "부스 운영 콘솔",
-      portal: "운영진 로그인",
-      admin: "총괄 관리자 관제탑"
+      student: text.get("common.studentTitle"),
+      booth: text.get("common.boothTitle"),
+      portal: text.get("common.portalTitle"),
+      admin: text.get("common.adminTitle")
     };
     if (pageLabels[page]) {
       document.title = `${pageLabels[page]} | ${mainTitle}`;
@@ -74,9 +75,9 @@
         `<option value="${order}"${state.boothOrder === order ? " selected" : ""}>${boothOrderLabels[order]}</option>`
       ).join("");
       const priority = page === "student"
-        ? `<label class="ft-booth-priority"><input type="checkbox" id="ft-booth-priority"${state.unvisitedFirst ? " checked" : ""}>미적립 우선</label>`
+        ? `<label class="ft-booth-priority"><input type="checkbox" id="ft-booth-priority"${state.unvisitedFirst ? " checked" : ""}>${E(text.get("common.unvisitedFirst"))}</label>`
         : "";
-      return `<select id="ft-booth-order" class="ft-booth-order" aria-label="부스 정렬">${options}</select>${priority}`;
+      return `<select id="ft-booth-order" class="ft-booth-order" aria-label="${E(text.get("common.sortBooths"))}">${options}</select>${priority}`;
     }
     function orderedBooths() {
       // Keep the source index so counts and sticker colors follow their booth.
@@ -106,7 +107,7 @@
       if (!view) return;
       const focused = panel.contains(document.activeElement) ? document.activeElement : null;
       const id = focused?.id, cursor = focused?.selectionStart;
-      const warning = state.error ? `<div class="ft-alert" role="alert">${E(state.error)}<button type="button" class="ft-link-button" data-action="retry">다시 시도</button></div>` : "";
+      const warning = state.error ? `<div class="ft-alert" role="alert">${E(state.error)}<button type="button" class="ft-link-button" data-action="retry">${E(text.get("common.retry"))}</button></div>` : "";
       panel.innerHTML = state.ready ? warning + view() : `<article class="ft-phone"><div class="ft-empty" role="status">${I("loader-circle")}화면을 불러오고 있어요…</div>${warning}</article>`;
       syncIcons();
       if (state.ready) onRender?.();
@@ -150,7 +151,7 @@
       previousFocus = document.activeElement;
       const layer = document.createElement("div");
       layer.className = "ft-layer";
-      layer.innerHTML = `<section class="ft-modal" role="dialog" aria-modal="true" aria-label="${E(title)}"><div class="ft-modal-top"><h2>${E(title)}</h2><button type="button" class="ft-icon-button cursor-interaction" aria-label="닫기" data-action="close-modal">${I("x")}</button></div>${body}</section>`;
+      layer.innerHTML = `<section class="ft-modal" role="dialog" aria-modal="true" aria-label="${E(title)}"><div class="ft-modal-top"><h2>${E(title)}</h2><button type="button" class="ft-icon-button cursor-interaction" aria-label="${E(text.get("common.close"))}" data-action="close-modal">${I("x")}</button></div>${body}</section>`;
       if (!modalDismissible) layer.querySelector("[data-action=close-modal]")?.remove();
       root.append(layer);
       panel.inert = true;
@@ -183,15 +184,15 @@
         top = [...groups.values()].sort((a,b) => a.rank - b.rank);
       }
       if (!top.length) return "";
-      const pConf = club ? (window.APP_CONFIG?.podium?.club || {}) : (window.APP_CONFIG?.podium?.student || {});
-      const badge = pConf.badge || (club ? "CLUB RANKING" : "HALL OF FAME");
-      const title = pConf.title || (club ? "오늘의 인기 동아리" : "오늘의 반짝이는 주인공");
-      const desc = pConf.desc || (club ? "학생들이 가장 많이 만난 동아리 부스" : "부스를 누비며 모은 소중한 도장들");
+      const pConf = text.section(club ? "podium.club" : "podium.student");
+      const badge = pConf.badge;
+      const title = pConf.title;
+      const desc = pConf.desc;
 
       return `<section class="ft-fame" aria-label="${club ? "동아리" : "학생"} 랭킹 상위 1~3위">${sparks()}<div class="ft-fame-title"><span>${E(badge)}</span><h2>${E(title)}</h2><p>${E(desc)}</p></div><div class="ft-podium">${top.map(p => {
         const representative = club || admin || p.masked ? p.name : maskName(p.name);
         const name = representative + (p.memberCount > 1 ? ` 외 ${p.memberCount - 1}${club ? "곳" : "명"}` : "");
-        const score = `${club ? "방문 학생 " : "도장 "}${p.count}${club ? "명" : "개"}`;
+        const score = `${club ? "방문 학생 " : "스탬프 "}${p.count}${club ? "명" : "개"}`;
         return `<div class="ft-place ft-place-${p.rank}" data-rank="${p.rank}" aria-label="${p.rank}위 ${E(name)}, ${score}"><div class="ft-medal-art">${p.rank === 1 ? `<span class="ft-crown">${I("crown")}</span>` : ""}<div class="ft-medal-seal">${p.rank}</div></div><span class="ft-winner-name">${E(name)}</span><span class="ft-winner-id">${E(club ? p.location || "동아리 부스" : admin || p.masked ? p.id : p.id.slice(0, 3) + "**")}</span><div class="ft-podium-block"><div>${p.count}${club ? "명" : "개"}<small>${["GOLD", "SILVER", "BRONZE"][p.rank - 1]}</small></div></div></div>`;
       }).join("")}</div></section>`;
     }

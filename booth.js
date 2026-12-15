@@ -1,6 +1,7 @@
 /* Booth operator UI: Student QR camera scanner & manual student ID grant engine */
 (() => {
   "use strict";
+  const text = window.StampTourText;
   const ui = window.StampTourUI.create("booth");
   const {
     root,
@@ -179,14 +180,14 @@
     lastScannedTime = now;
 
     const statusEl = panel.querySelector("#ft-scan-status");
-    if (statusEl) statusEl.textContent = "⚡ 스캔 감지! 도장 지급 중...";
+    if (statusEl) statusEl.textContent = text.get("booth.scanDetected");
 
     try {
       await grantStampToStudent(decodedText);
     } finally {
       setTimeout(() => {
         isProcessingScan = false;
-        const waitingText = window.APP_CONFIG?.booth?.scanStatusWaiting || "학생의 스탬프 QR 코드를 프레임에 맞춰주세요";
+        const waitingText = text.get("booth.scanStatusWaiting");
         if (statusEl && statusEl.isConnected) statusEl.textContent = waitingText;
       }, 1500);
     }
@@ -203,7 +204,7 @@
       if (!res) throw new Error("서버 응답이 비어있어요.");
 
       if (res.status === "SUCCESS") {
-        setFeedback("SUCCESS", "스탬프 적립 성공!", `${res.student_name} (${res.student_id}) · 총 ${res.total_stamps}개`);
+        setFeedback("SUCCESS", text.get("booth.grantSuccess"), `${res.student_name} (${res.student_id}) · 총 ${res.total_stamps}개`);
         playBeep("success");
         triggerConfetti();
         toast(`[${res.student_id} ${res.student_name}] 스탬프 지급 완료!`);
@@ -211,14 +212,14 @@
         await refreshMetrics();
 
       } else if (res.status === "ALREADY_STAMPED") {
-        setFeedback("WARNING", "이미 적립 완료된 학생", `${res.student_name} (${res.student_id}) · 누적 ${res.total_stamps}개`);
+        setFeedback("WARNING", text.get("booth.alreadyGranted"), `${res.student_name} (${res.student_id}) · 누적 ${res.total_stamps}개`);
         playBeep("warning");
-        toast(`이미 도장을 받은 학생이에요. (${res.student_name})`);
+        toast(`이미 스탬프를 받은 학생이에요. (${res.student_name})`);
 
       } else {
-        setFeedback("ERROR", "스탬프 지급 거부", res.message || "처리할 수 없는 요청이에요.");
+        setFeedback("ERROR", text.get("booth.grantDenied"), res.message || "처리할 수 없는 요청이에요.");
         playBeep("warning");
-        toast(res.message || "도장 지급에 실패했어요.");
+        toast(res.message || text.get("booth.grantFailure"));
       }
     } catch (err) {
       setFeedback("ERROR", "통신 장애", err.message || "서버 통신 오류가 발생했어요.");
@@ -284,24 +285,24 @@
   }
 
   function booth() {
-    const bConf = window.APP_CONFIG?.booth || {};
+    const bConf = text.section("booth");
     const aConf = window.APP_CONFIG?.auth || {};
     const b = booths.find(item => item.id === state.booth) || { name: "담당 부스", location: "" };
 
-    const boothTitle = bConf.title || "방문 학생에게<br><span class=\"ft-highlight\">스탬프를 지급해 주세요.</span>";
-    const boothDesc = bConf.desc || "학생이 제시한 QR을 스캔하거나, 학번을 직접 입력할 수 있어요.";
-    const tabScan = bConf.tabScan || "카메라 스캔 모드";
-    const tabManual = bConf.tabManual || "학번 직접 입력";
-    const scanStatusWaiting = bConf.scanStatusWaiting || "학생의 스탬프 QR 코드를 프레임에 맞춰주세요";
-    const btnRestartCamera = bConf.btnRestartCamera || "카메라 다시 시작";
-    const manualLabel = bConf.manualLabel || "학생 학번";
-    const manualHelp = bConf.manualHelp || "카메라 인식이 어려울 때 학번을 직접 입력해 주세요.";
+    const boothTitle = bConf.title;
+    const boothDesc = bConf.desc;
+    const tabScan = bConf.tabScan;
+    const tabManual = bConf.tabManual;
+    const scanStatusWaiting = bConf.scanStatusWaiting;
+    const btnRestartCamera = bConf.btnRestartCamera;
+    const manualLabel = bConf.manualLabel;
+    const manualHelp = bConf.manualHelp;
     const studentPlaceholder = aConf.studentIdPlaceholder || "예: 20101";
-    const btnGrantStamp = bConf.btnGrantStamp || "스탬프 즉시 지급";
-    const statVisitorCount = bConf.statVisitorCount || "누적 적립 학생";
-    const statRankLabel = bConf.statRankLabel || "우리 부스 순위";
-    const recentFeedTitle = bConf.recentFeedTitle || "방금 적립된 학생";
-    const recentFeedEmpty = bConf.recentFeedEmpty || "아직 적립된 학생이 없어요.";
+    const btnGrantStamp = bConf.btnGrantStamp;
+    const statVisitorCount = bConf.statVisitorCount;
+    const statRankLabel = bConf.statRankLabel;
+    const recentFeedTitle = bConf.recentFeedTitle;
+    const recentFeedEmpty = bConf.recentFeedEmpty;
 
     return `
       <article class="ft-operator">
@@ -321,14 +322,14 @@
 
         <main class="ft-operator-main">
           <div class="ft-operator-title">
-            <span class="ft-chip">${I("map-pin")}${E(b.location || (window.APP_CONFIG?.student?.locationDefault || "위치 안내 준비 중"))}</span>
+            <span class="ft-chip">${I("map-pin")}${E(b.location || (text.get("student.locationDefault")))}</span>
             <h1>${boothTitle}</h1>
             <p>${E(boothDesc)}</p>
           </div>
 
           <!-- 상단 2단 전환 탭 -->
           <section class="ft-code-card" style="padding:16px;">
-            <div class="ft-code-tabs" aria-label="도장 지급 방식">
+            <div class="ft-code-tabs" aria-label="${E(text.get("booth.grantMethod"))}">
               <button type="button" class="cursor-interaction" aria-pressed="${state.boothMode === 'scan'}" data-action="mode-scan">
                 ${I("camera")}${E(tabScan)}
               </button>
@@ -392,7 +393,7 @@
             ${state.recentVisitors && state.recentVisitors.length > 0 ? `
               <div style="display:flex;flex-direction:column;gap:8px;">
                 ${state.recentVisitors.map(v => {
-                  const timeStr = new Date(v.time).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+                  const timeStr = new Date(v.time).toLocaleTimeString(text.locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
                   return `
                     <div style="display:flex;align-items:center;justify-content:between;background:#fff;padding:10px 14px;border-radius:14px;border:1px solid #e2e8f0;box-shadow:0 1px 4px rgba(0,0,0,0.02);">
                       <div style="display:flex;align-items:center;gap:10px;flex:1;">

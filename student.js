@@ -1,6 +1,7 @@
 /* Student UI: anonymous registration, QR presentation and lifecycle sync. */
 (() => {
   "use strict";
+  const text = window.StampTourText;
   const ui = window.StampTourUI.create("student");
   const {
     root,
@@ -29,21 +30,21 @@
   } = ui;
 
   function studentLogin() {
-    const sConf = window.APP_CONFIG?.student || {};
+    const sConf = text.section("student");
     const aConf = window.APP_CONFIG?.auth || {};
-    const title = sConf.loginTitle || "나만의 <span class=\"ft-highlight\">도장판</span>을<br>채워볼까요?";
-    const desc = sConf.loginDesc || "동아리를 만나고, 오늘의 순간을 모아요.";
-    const btnText = sConf.loginButton || "동아리 투어 시작";
+    const title = sConf.loginTitle;
+    const desc = sConf.loginDesc;
+    const btnText = sConf.loginButton;
     const placeholder = aConf.studentIdPlaceholder || "학번을 입력하세요 (예: 20101)";
     const help = aConf.studentIdHelp || "4~8자리 숫자 학번";
 
-    return `<article class="ft-phone"><div class="ft-login">${brand()}${loginArt("student")}<div class="ft-login-title"><h1>${title}</h1><p>${E(desc)}</p></div><form class="ft-form" data-form="student"><label for="ft-student-id">학번<input id="ft-student-id" name="studentId" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="${E(placeholder)}"><small>${E(help)}</small></label><label for="ft-student-name">이름<input id="ft-student-name" name="name" maxlength="20" autocomplete="off" placeholder="이름을 입력해 주세요"></label><div class="ft-error" role="alert"></div><button type="submit" class="ft-primary cursor-interaction">${E(btnText)} ${I("arrow-right")}</button></form><p class="ft-small-note">학번과 이름으로 기존 도장판을 다시 불러올 수 있어요.</p></div></article>`;
+    return `<article class="ft-phone"><div class="ft-login">${brand()}${loginArt("student")}<div class="ft-login-title"><h1>${title}</h1><p>${E(desc)}</p></div><form class="ft-form" data-form="student"><label for="ft-student-id">${E(text.get("student.studentIdLabel"))}<input id="ft-student-id" name="studentId" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="${E(placeholder)}"><small>${E(help)}</small></label><label for="ft-student-name">${E(text.get("student.studentNameLabel"))}<input id="ft-student-name" name="name" maxlength="20" autocomplete="off" placeholder="${E(text.get("student.studentNamePlaceholder"))}"></label><div class="ft-error" role="alert"></div><button type="submit" class="ft-primary cursor-interaction">${E(btnText)} ${I("arrow-right")}</button></form><p class="ft-small-note">${E(text.get("student.introNote"))}</p></div></article>`;
   }
 
   function progress() {
     const n = state.stamps.length;
-    const label = window.APP_CONFIG?.student?.progressLabel || "나의 도장 컬렉션";
-    return `<section class="ft-progress-card"><div class="ft-progress-top"><div><span class="ft-progress-label">${E(label)}</span><div class="ft-count">${n}<span> / ${booths.length}</span></div></div><div class="ft-progress-sticker" aria-hidden="true">${I((booths.length > 0 && n === booths.length) ? "party-popper" : "sparkles")}</div></div><div class="ft-progress" role="progressbar" aria-label="도장 수집" aria-valuemin="0" aria-valuemax="${booths.length}" aria-valuenow="${n}"><div style="width:${(booths.length ? n / booths.length : 0) * 100}%"></div></div><div class="ft-progress-note"><span>${(booths.length > 0 && n === booths.length) ? "모든 순간을 모았어요!" : `완주까지 ${booths.length - n}개 남았어요`}</span><span>${Math.round((booths.length ? n / booths.length : 0) * 100)}%</span></div></section>`;
+    const label = text.get("student.progressLabel");
+    return `<section class="ft-progress-card"><div class="ft-progress-top"><div><span class="ft-progress-label">${E(label)}</span><div class="ft-count">${n}<span> / ${booths.length}</span></div></div><div class="ft-progress-sticker" aria-hidden="true">${I((booths.length > 0 && n === booths.length) ? "party-popper" : "sparkles")}</div></div><div class="ft-progress" role="progressbar" aria-label="스탬프 수집" aria-valuemin="0" aria-valuemax="${booths.length}" aria-valuenow="${n}"><div style="width:${(booths.length ? n / booths.length : 0) * 100}%"></div></div><div class="ft-progress-note"><span>${E(booths.length > 0 && n === booths.length ? text.get("student.allCollected") : text.get("student.remaining", { count: booths.length - n }))}</span><span>${Math.round((booths.length ? n / booths.length : 0) * 100)}%</span></div></section>`;
   }
 
   function guidanceItems(kind) {
@@ -56,27 +57,27 @@
 
   function guidanceSection(kind, title) {
     const items = guidanceItems(kind);
-    return items ? `<section class="ft-guidance-section" aria-label="${title}"><h2>${title}</h2>${items}</section>` : "";
+    return items ? `<section class="ft-guidance-section" aria-label="${E(title)}"><h2>${title}</h2>${items}</section>` : "";
   }
 
   function completionPrize() {
-    return guidanceItems("prize") || window.APP_CONFIG?.completion?.prizeNote || "경품 조건과 수령 방법은<br>행사 안내 확정 후 표시됩니다.";
+    return guidanceItems("prize") || text.get("completion.prizeNote");
   }
 
   function stampGrid() {
-    const cConf = window.APP_CONFIG?.completion || {};
-    const sConf = window.APP_CONFIG?.student || {};
-    const bannerTitle = cConf.bannerTitle || "도장판을 모두 채웠어요!";
-    const bannerBtn = cConf.bannerButton || "축하 보기";
-    const heading = sConf.gridHeading || "어떤 도장을 모아볼까?";
-    const empty = sConf.emptyBooths || "아직 등록된 부스가 없어요.";
+    const cConf = text.section("completion");
+    const sConf = text.section("student");
+    const bannerTitle = cConf.bannerTitle;
+    const bannerBtn = cConf.bannerButton;
+    const heading = sConf.gridHeading;
+    const empty = sConf.emptyBooths;
 
-    return `${guidanceSection("notice", "공지사항")}${guidanceSection("prize", "경품 안내")}<section>${(booths.length > 0 && state.stamps.length === booths.length) ? `<div class="ft-complete-banner">${I("party-popper")}<b>${E(bannerTitle)}</b><button type="button" class="cursor-interaction" data-action="complete">${E(bannerBtn)}</button></div>` : ""}<div class="ft-section-heading ft-booth-heading"><h2>${E(heading)}</h2><div class="ft-booth-heading-actions"><span>${booths.length}개 부스</span>${ui.boothSortControls()}</div></div><div class="ft-booth-grid">${!booths.length ? `<div class="ft-empty">${E(empty)}</div>` : ""}${ui.orderedBooths().map(({ booth: b, index: i }) => `<div class="ft-stamp-card ${state.stamps.includes(b.id) ? "done" : ""}" style="--sticker-color:${colors[i % 4]};--tilt:${[-8, 6, -5, 5][i % 4]}deg" aria-label="${E(b.name)}, ${E(b.location)}, ${state.stamps.includes(b.id) ? "방문 완료" : "방문 전"}">${state.stamps.includes(b.id) ? `<span class="ft-stamp-check">${I("circle-check")}</span>` : ""}<span class="ft-sticker">${I(b.icon)}</span><h3>${E(b.name)}</h3><span class="ft-location">${I("map-pin")}${E(b.location || (sConf.locationDefault || "위치 안내 준비 중"))}</span></div>`).join("")}</div></section>`;
+    return `${guidanceSection("notice", text.get("student.notices"))}${guidanceSection("prize", text.get("student.prizes"))}<section>${(booths.length > 0 && state.stamps.length === booths.length) ? `<div class="ft-complete-banner">${I("party-popper")}<b>${E(bannerTitle)}</b><button type="button" class="cursor-interaction" data-action="complete">${E(bannerBtn)}</button></div>` : ""}<div class="ft-section-heading ft-booth-heading"><h2>${E(heading)}</h2><div class="ft-booth-heading-actions"><span>${E(text.get("student.boothCount", { count: booths.length }))}</span>${ui.boothSortControls()}</div></div><div class="ft-booth-grid">${!booths.length ? `<div class="ft-empty">${E(empty)}</div>` : ""}${ui.orderedBooths().map(({ booth: b, index: i }) => `<div class="ft-stamp-card ${state.stamps.includes(b.id) ? "done" : ""}" style="--sticker-color:${colors[i % 4]};--tilt:${[-8, 6, -5, 5][i % 4]}deg" aria-label="${E(b.name)}, ${E(b.location)}, ${state.stamps.includes(b.id) ? "방문 완료" : "방문 전"}">${state.stamps.includes(b.id) ? `<span class="ft-stamp-check">${I("circle-check")}</span>` : ""}<span class="ft-sticker">${I(b.icon)}</span><h3>${E(b.name)}</h3><span class="ft-location">${I("map-pin")}${E(b.location || (sConf.locationDefault || text.get("student.locationDefault")))}</span></div>`).join("")}</div></section>`;
   }
 
   function studentRanking() {
     const rows = rankData(), me = state.myRank;
-    return `${state.rankingLoading ? `<p class="ft-small-note" role="status">랭킹을 불러오고 있어요…</p>` : ""}${state.rankingError ? `<p class="ft-alert" role="alert">${E(state.rankingError)}</p>` : ""}${!state.rankingLoading && !state.rankingError && !rows.length ? `<div class="ft-empty">아직 적립된 랭킹이 없어요.</div>` : ""}${podium()}<section class="ft-my-rank"><div><span class="ft-eyebrow">${E(state.studentName)}님의 현재 순위</span><div><strong>${me ? me.rank + "위" : state.stamps.length ? "집계 전" : "순위 외"}</strong></div></div><div><span class="ft-eyebrow">모은 도장</span><div><b>${state.stamps.length}개</b></div></div></section><div class="ft-section-heading"><h2>스탬프 랭킹 TOP 20</h2><button type="button" class="ft-icon-button cursor-interaction" aria-label="랭킹 새로고침" data-action="refresh">${I("rotate-cw")}</button></div>${rows
+    return `${state.rankingLoading ? `<p class="ft-small-note" role="status">랭킹을 불러오고 있어요…</p>` : ""}${state.rankingError ? `<p class="ft-alert" role="alert">${E(state.rankingError)}</p>` : ""}${!state.rankingLoading && !state.rankingError && !rows.length ? `<div class="ft-empty">아직 적립된 랭킹이 없어요.</div>` : ""}${podium()}<section class="ft-my-rank"><div><span class="ft-eyebrow">${E(state.studentName)}님의 현재 순위</span><div><strong>${me ? me.rank + "위" : state.stamps.length ? "집계 전" : "순위 외"}</strong></div></div><div><span class="ft-eyebrow">모은 스탬프</span><div><b>${state.stamps.length}개</b></div></div></section><div class="ft-section-heading"><h2>스탬프 랭킹 TOP 20</h2><button type="button" class="ft-icon-button cursor-interaction" aria-label="랭킹 새로고침" data-action="refresh">${I("rotate-cw")}</button></div>${rows
       .slice(0, 20)
       .map(
         (p) =>
@@ -84,7 +85,7 @@
       )
       .join(
         "",
-      )}<p class="ft-rules">상단 시상대는 순위별 대표 학생과 함께 오른 인원수를 표시해요. 도장이 많은 순서로 집계하고, 동점이면 마지막 도장을 먼저 모은 학생이 앞서요.</p>${guidanceSection("prize", "경품 안내") || '<p class="ft-rules">경품 조건과 수령 방법은 행사 안내 확정 후 표시됩니다.</p>'}`;
+      )}<p class="ft-rules">상단 시상대는 순위별 대표 학생과 함께 오른 인원수를 표시해요. 스탬프가 많은 순서로 집계하고, 동점이면 마지막 스탬프를 먼저 모은 학생이 앞서요.</p>${guidanceSection("prize", text.get("student.prizes")) || `<p class="ft-rules">${text.get("completion.prizeNote")}</p>`}`;
   }
 
   function clubRanking() {
@@ -93,16 +94,16 @@
     const status = state.clubRankingLoading
       ? `<p class="ft-small-note" role="status">동아리 랭킹을 불러오고 있어요…</p>`
       : state.clubRankingError
-        ? `<div class="ft-alert" role="alert">${E(state.clubRankingError)}<button type="button" class="ft-link-button" data-action="refresh">다시 시도</button></div>`
+        ? `<div class="ft-alert" role="alert">${E(state.clubRankingError)}<button type="button" class="ft-link-button" data-action="refresh">${E(text.get("common.retry"))}</button></div>`
         : !rows.length
           ? `<div class="ft-empty">아직 등록된 동아리 부스가 없어요.</div>`
           : !rows.some(row => row.count > 0)
-            ? `<p class="ft-small-note" role="status">아직 방문 기록이 없어요. 첫 도장으로 랭킹을 시작해 보세요!</p>` : "";
+            ? `<p class="ft-small-note" role="status">아직 방문 기록이 없어요. 첫 스탬프를 모아 랭킹을 시작해 보세요!</p>` : "";
     return `<section class="ft-club-ranking" aria-label="동아리 방문 랭킹">
-      ${podium(false, "club") || `<div class="ft-club-ranking-hero">${sparks()}<span class="ft-chip">${I("trophy")}CLUB RANKING</span><h2>오늘의 <span class="ft-highlight">인기 동아리</span></h2><p>어떤 동아리를 가장 많이 만났을까요?<br>도장을 적립한 학생이 많은 순서예요.</p></div>`}
+      ${podium(false, "club") || `<div class="ft-club-ranking-hero">${sparks()}<span class="ft-chip">${I("trophy")}CLUB RANKING</span><h2>오늘의 <span class="ft-highlight">인기 동아리</span></h2><p>어떤 동아리를 가장 많이 만났을까요?<br>스탬프를 받은 학생이 많은 순서예요.</p></div>`}
       <div class="ft-section-heading"><h2>동아리 랭킹</h2><button type="button" class="ft-icon-button cursor-interaction" aria-label="동아리 랭킹 새로고침" data-action="refresh" ${state.clubRankingLoading ? "disabled" : ""}>${I("rotate-cw")}</button></div>
       ${status}
-      ${rows.length ? `<ol class="ft-club-ranking-list" role="list">${rows.map(row => `<li class="ft-club-rank${row.rank && row.rank <= 3 ? ` ft-club-rank-top ft-club-rank-${row.rank}` : ""}" data-club-id="${E(row.id)}"><span class="ft-club-rank-position" aria-label="${row.rank ? `${row.rank}위` : "방문 기록 없음"}">${row.rank || "—"}</span><span class="ft-club-rank-icon" aria-hidden="true">${I(icons.get(row.id) || service.defaultBoothIcon)}</span><div class="ft-club-rank-info"><h3>${E(row.name)}</h3><span>${I("map-pin")}${E(row.location || "위치 안내 준비 중")}</span></div><div class="ft-club-rank-count"><b>${row.count.toLocaleString("ko-KR")}<small>명</small></b><span>방문 학생</span></div></li>`).join("")}</ol>` : ""}
+      ${rows.length ? `<ol class="ft-club-ranking-list" role="list">${rows.map(row => `<li class="ft-club-rank${row.rank && row.rank <= 3 ? ` ft-club-rank-top ft-club-rank-${row.rank}` : ""}" data-club-id="${E(row.id)}"><span class="ft-club-rank-position" aria-label="${row.rank ? `${row.rank}위` : "방문 기록 없음"}">${row.rank || "—"}</span><span class="ft-club-rank-icon" aria-hidden="true">${I(icons.get(row.id) || service.defaultBoothIcon)}</span><div class="ft-club-rank-info"><h3>${E(row.name)}</h3><span>${I("map-pin")}${E(row.location || text.get("student.locationDefault"))}</span></div><div class="ft-club-rank-count"><b>${row.count.toLocaleString(text.locale)}<small>명</small></b><span>방문 학생</span></div></li>`).join("")}</ol>` : ""}
       <p class="ft-rules">방문 학생 수가 같으면 공동 순위예요. 아직 방문 기록이 없는 동아리는 순위 없이 표시해요.</p>
     </section>`;
   }
@@ -110,20 +111,20 @@
   function student() {
     if (state.role === "student" && state.page === "login") return studentLogin();
     const fConf = window.APP_CONFIG?.festival || {};
-    const mConf = window.APP_CONFIG?.menu || {};
-    const sConf = window.APP_CONFIG?.student || {};
+    const mConf = text.section("menu");
+    const sConf = text.section("student");
 
     const heroSubtitle = fConf.heroSubtitle || "모으는 재미가 있는 동아리 발표회";
     const heroTitle = fConf.heroTitle || "우리 동아리의<br><span class=\"ft-highlight\">반짝이는 순간들!</span>";
     const heroSticker = fConf.heroSticker || "LET'S<br>COLLECT!";
 
-    const tabMain = mConf.main || "도장판";
-    const tabRanking = mConf.ranking || "학생 랭킹";
-    const tabClubs = mConf.clubs || "동아리 랭킹";
-    const creditsLabel = mConf.credits || "함께 만든 사람들 · 크레딧";
+    const tabMain = mConf.main;
+    const tabRanking = mConf.ranking;
+    const tabClubs = mConf.clubs;
+    const creditsLabel = mConf.credits;
 
-    const scanBtn = sConf.scanButton || "내 스탬프 QR 코드 제시하기";
-    const qrDesc = sConf.qrModalDesc || "부스 운영진에게 화면을 보여주시면 실시간으로 도장이 적립돼요.";
+    const scanBtn = sConf.scanButton;
+    const qrDesc = sConf.qrModalDesc;
     const copyright = fConf.copyright || "";
 
     return `<article class="ft-phone ft-student-app">${statusbar()}<header class="ft-header">${brand()}<button type="button" class="ft-avatar-button cursor-interaction" data-action="student-login" aria-label="학생 계정 전환">${E(state.studentName.slice(1, 2) || "나")}</button></header><main class="ft-content">${state.studentTab === "main" ? `<section class="ft-hero"><p class="ft-eyebrow">${E(heroSubtitle)}</p><h1>${heroTitle}</h1><span class="ft-hero-sticker" aria-hidden="true">${heroSticker}</span></section>${progress()}` : ""}<nav class="ft-tabs" role="tablist" aria-label="학생 메뉴">${[
@@ -212,7 +213,7 @@
           
           const statusEl = document.getElementById("ft-qr-polling-status");
           if (statusEl) {
-            statusEl.innerHTML = `<span style="color:#059669;font-weight:700">🎉 도장이 성공적으로 적립되었어요!</span>`;
+            statusEl.innerHTML = `<span style="color:#059669;font-weight:700">🎉 ${E(text.get("student.stampEarned"))}</span>`;
           }
           
           playSuccessChime();
@@ -221,7 +222,7 @@
             window.confetti({ particleCount: 80, spread: 60, origin: { y: 0.6 } });
           }
 
-          toast("도장이 성공적으로 적립되었어요! 🎉");
+          toast(`${text.get("student.stampEarned")} 🎉`);
 
           const successTicket = qrPollingVersion;
           setTimeout(async () => {
@@ -242,10 +243,10 @@
 
   function openStudentModal(kind) {
     if (kind === "present-qr") {
-      const sConf = window.APP_CONFIG?.student || {};
-      const modalTitle = sConf.qrModalTitle || "내 스탬프 적립 QR";
-      const modalDesc = sConf.qrModalDesc || "부스 운영진에게 이 화면을 보여주세요.";
-      const modalHint = sConf.qrModalHint || "스캔 즉시 자동으로 도장이 적립돼요.";
+      const sConf = text.section("student");
+      const modalTitle = sConf.qrModalTitle;
+      const modalDesc = sConf.qrModalDesc;
+      const modalHint = sConf.qrModalHint;
 
       showModal(
         modalTitle,
@@ -258,7 +259,7 @@
           <div id="ft-student-qr-container" style="display:flex;justify-content:center;align-items:center;background:#fff;border-radius:16px;padding:12px;margin:8px auto;width:176px;height:176px;box-shadow:0 2px 12px rgba(0,0,0,0.06);border:1px solid #e2e8f0;"></div>
           <div id="ft-qr-polling-status" class="ft-small-note" style="text-align:center;color:#0284c7;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;">
             <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#0ea5e9;"></span>
-            부스 스캔 대기 중...
+            ${E(text.get("student.qrWaiting"))}
           </div>
           <p class="ft-small-note" style="text-align:center;color:#64748b;margin-top:6px;line-height:1.4;">
             ${E(modalDesc)}<br>${E(modalHint)}
@@ -285,13 +286,13 @@
       }, 50);
 
     } else if (kind === "complete") {
-      const cConf = window.APP_CONFIG?.completion || {};
-      const cModalTitle = cConf.modalTitle || "도장판이<br><span class=\"ft-highlight\">반짝반짝 완성!</span>";
-      const cModalDesc = cConf.modalDesc || "모든 부스를 만났어요.<br>오늘의 발견을 오래 기억해 주세요.";
+      const cConf = text.section("completion");
+      const cModalTitle = cConf.modalTitle;
+      const cModalDesc = cConf.modalDesc;
 
       showModal(
         "완주를 축하해요",
-        `<div class="ft-celebration">${sparks()}<div class="ft-place ft-place-1"><div class="ft-medal-art"><span class="ft-crown">${I("crown")}</span><div class="ft-medal-seal">${I("sparkles")}</div></div></div><h3>${cModalTitle}</h3><p>${E(state.studentName)}님, ${booths.length}개 부스를 모두 만났어요.<br>${cModalDesc}</p><div class="ft-prize-note" id="ft-completion-prize">${completionPrize()}</div><button type="button" class="ft-primary cursor-interaction" data-action="close-modal">내 도장판 보기</button></div>`,
+        `<div class="ft-celebration">${sparks()}<div class="ft-place ft-place-1"><div class="ft-medal-art"><span class="ft-crown">${I("crown")}</span><div class="ft-medal-seal">${I("sparkles")}</div></div></div><h3>${cModalTitle}</h3><p>${E(state.studentName)}님, ${booths.length}개 부스를 모두 만났어요.<br>${cModalDesc}</p><div class="ft-prize-note" id="ft-completion-prize">${completionPrize()}</div><button type="button" class="ft-primary cursor-interaction" data-action="close-modal">${E(text.get("student.returnToBoard"))}</button></div>`,
       );
     }
   }

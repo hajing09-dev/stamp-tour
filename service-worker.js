@@ -3,13 +3,15 @@
  * PWA 설치 가능 요건 충족 및 기본 네트워크 전략
  */
 
-const CACHE_NAME = "stamp-tour-c-v12";
+const CACHE_NAME = "stamp-tour-c-v13";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
   "./portal.html",
   "./supabase-init.js",
   "./config.js",
+  "./locales/ko.js",
+  "./i18n.js",
   "./styles.css",
   "./ui-shared.js",
   "./app-service.js",

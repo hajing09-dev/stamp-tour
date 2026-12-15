@@ -193,7 +193,7 @@ BEGIN
     IF v_inserted_id IS NULL THEN
         SELECT COUNT(*) INTO v_total_stamps FROM public.stamps WHERE student_id = v_student_email;
         RETURN jsonb_build_object(
-            'status', 'ALREADY_STAMPED', 'message', '이미 도장을 받은 학생입니다.',
+            'status', 'ALREADY_STAMPED', 'message', '이미 스탬프를 받은 학생입니다.',
             'student_id', v_clean_student_id, 'student_name', v_student_name,
             'club_id', v_club_id, 'club_name', v_club_name, 'total_stamps', v_total_stamps
         );
@@ -627,7 +627,7 @@ GRANT DELETE ON public.clubs TO authenticated;
 GRANT SELECT ON public.users, public.stamps, public.stamp_logs TO authenticated;
 GRANT UPDATE (active_session_id) ON public.users TO authenticated;
 
--- 관리자 화면은 원본 도장 전체 대신 집계만 받습니다. 호출자 RLS도 유지합니다.
+-- 관리자 화면은 개별 스탬프 기록 대신 집계만 받습니다. 호출자 RLS도 유지합니다.
 CREATE OR REPLACE FUNCTION public.get_admin_metrics()
 RETURNS JSONB LANGUAGE plpgsql SECURITY INVOKER SET search_path = public AS $$
 DECLARE payload JSONB;
