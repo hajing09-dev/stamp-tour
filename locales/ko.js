@@ -58,6 +58,8 @@ window.STAMP_TOUR_MESSAGES.ko = {
     "tabManual": "학번 직접 입력",
     "scanStatusWaiting": "학생의 스탬프 QR 코드를 프레임에 맞춰주세요",
     "btnRestartCamera": "카메라 다시 시작",
+    "btnSwitchCamera": "카메라 전환",
+    "cameraSwitchUnavailable": "다른 카메라를 사용할 수 없어 기존 카메라로 돌아왔어요.",
     "manualLabel": "학생 학번",
     "manualHelp": "카메라 인식이 어려울 때 학번을 직접 입력해 주세요.",
     "btnGrantStamp": "스탬프 즉시 지급",

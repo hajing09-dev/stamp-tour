@@ -2367,6 +2367,13 @@ button:disabled {
 #club-festival-suite .ft-live-qr img, #club-festival-suite .ft-live-qr canvas { width:180px; height:180px; max-width:none; }
 #club-festival-suite .ft-scan-reader { width:100%; min-height:240px; background:#342a42; border-radius:18px; overflow:hidden; margin:16px 0; }
 #club-festival-suite .ft-scan-reader video { display:block; width:100%!important; max-height:55vh; object-fit:cover; }
+#club-festival-suite .ft-camera-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 16px;
+  margin: 8px auto 0;
+}
 #club-festival-suite .ft-credit-row { align-items:start; gap:12px; }
 #club-festival-suite .ft-credit-row b { overflow-wrap:anywhere; max-width:45%; }
 #club-festival-suite .ft-credit-row small { display:block; color:var(--ft-muted); margin-top:4px; }

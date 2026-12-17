@@ -21,6 +21,7 @@
   let active = false, ending = false, stops = [];
   let scannerInstance = null, isProcessingScan = false, lastScanned = "", lastScannedTime = 0;
   let scannerTimer = null, scannerVersion = 0, scannerStart = null, scannerVideo = null, scannerCleanup = Promise.resolve();
+  let cameraFacing = "environment";
   let feedbackTimer = null;
   const rankRefreshMs = 60000;
   let rankVersion = 0;
@@ -111,7 +112,7 @@
     return scannerCleanup;
   }
 
-  function startBoothScanner() {
+  function startBoothScanner(facing = cameraFacing, switching = false) {
     stopBoothScanner();
     const token = scannerVersion;
     scannerTimer = setTimeout(async () => {
@@ -132,14 +133,19 @@
         const instance = new Html5Qrcode("ft-booth-reader");
         scannerInstance = instance;
         const qrConfig = { fps: 15, qrbox: { width: 220, height: 220 } };
+        const onCurrentQr = decodedText => {
+          if (token === scannerVersion && state.boothMode === "scan") return onQrDetected(decodedText);
+        };
+        let startedFacing = facing;
 
         const startWithFallback = async () => {
           try {
-            await instance.start({ facingMode: "environment" }, qrConfig, onQrDetected, () => {});
+            await instance.start({ facingMode: switching ? { exact: facing } : facing }, qrConfig, onCurrentQr, () => {});
           } catch (_) {
             if (token !== scannerVersion) return;
             readerEl.innerHTML = "";
-            await instance.start({ facingMode: "user" }, qrConfig, onQrDetected, () => {});
+            startedFacing = facing === "environment" ? "user" : "environment";
+            await instance.start({ facingMode: startedFacing }, qrConfig, onCurrentQr, () => {});
           }
         };
 
@@ -159,6 +165,9 @@
           return;
         }
         scannerVideo = video;
+        const actualFacing = video?.srcObject?.getVideoTracks?.()[0]?.getSettings?.().facingMode;
+        cameraFacing = actualFacing === "user" || actualFacing === "environment" ? actualFacing : startedFacing;
+        if (switching && cameraFacing !== facing) toast(text.get("booth.cameraSwitchUnavailable"));
       } catch (e) {
         if (token === scannerVersion) {
           const statusEl = panel.querySelector("#ft-scan-status");
@@ -348,9 +357,14 @@
                   ${I("aperture")} ${E(scanStatusWaiting)}
                 </div>
               </div>
-              <button type="button" class="ft-link-button cursor-interaction" style="margin:8px auto 0;display:block;" data-action="restart-camera">
-                ${I("rotate-cw")}${E(btnRestartCamera)}
-              </button>
+              <div class="ft-camera-actions">
+                <button type="button" class="ft-link-button cursor-interaction" data-action="switch-camera">
+                  ${I("switch-camera")}${E(bConf.btnSwitchCamera)}
+                </button>
+                <button type="button" class="ft-link-button cursor-interaction" data-action="restart-camera">
+                  ${I("rotate-cw")}${E(btnRestartCamera)}
+                </button>
+              </div>
             ` : `
               <!-- 2. 학번 직접 입력 뷰 -->
               <form class="ft-form" data-form="manual-grant" style="max-width:320px;margin:16px auto 8px;">
@@ -539,6 +553,8 @@
         }, 50);
       } else if (action === "restart-camera") {
         startBoothScanner();
+      } else if (action === "switch-camera" && state.boothMode === "scan") {
+        startBoothScanner(cameraFacing === "environment" ? "user" : "environment", true);
       } else if (action === "logout") {
         dispose();
         await service.logout();
